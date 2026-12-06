@@ -1,10 +1,10 @@
-# CMOA: Cluster-Seeded Multi-Region Optimization for Post-Disaster UAV-MEC Deployment
+﻿# CMOA: Cluster-Seeded Multi-Region Optimization for Post-Disaster UAV-MEC Deployment
 
 Reference implementation, experiment drivers, and aggregated results for the manuscript
 
 > **An Archive-Driven Multi-Attractor Probability Model for Multi-Objective Deployment in Post-Disaster UAV-MEC Systems**
 > Jeng-Shyang Pan, Jianzheng Yang, Qingyong Yang, Shu-Chuan Chu
-> Submitted to *Computer Communications* (Elsevier)
+> Submitted to *Engineering Applications of Artificial Intelligence* (Elsevier)
 
 CMOA deploys a two-tier post-disaster UAV-MEC network. The decision variable is the
 planar position of every UAV; task offloading is deterministic for a given placement.
