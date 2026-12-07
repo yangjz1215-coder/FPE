@@ -17,7 +17,7 @@ function agg = aggregate_scenario(map_name, alg_list)
     max_E = params.energy_norm_max;
 
     if nargin < 2 || isempty(alg_list)
-        alg_list = {'CMOA', 'cSA', 'GOA', 'AOA', 'NSGA2', 'MOEAD'};
+        alg_list = {'CMOA', 'cSA', 'GOA', 'AOA', 'NSGA2', 'MOEAD', 'NSGA3', 'KnEA'};
     end
 
     % ===== 收集各算法全部 run =====

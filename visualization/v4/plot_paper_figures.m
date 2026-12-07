@@ -28,8 +28,8 @@ function plot_paper_figures()
 
     maps = {'Map1_Small', 'Map1_Medium', 'Map1_Large'};
     map_tags = {'Small', 'Medium', 'Large'};
-    algs = {'CMOA','cSA','GOA','AOA','NSGA2','MOEAD'};
-    disp_names = {'CMOA','cSA','GOA','AOA','NSGA-II','MOEA/D'};
+    algs = {'CMOA','cSA','GOA','AOA','NSGA2','MOEAD','NSGA3','KnEA'};
+    disp_names = {'CMOA','cSA','GOA','AOA','NSGA-II','MOEA/D','NSGA-III','KnEA'};
     C = alg_colors();
 
     plot_hv_box(agg, maps, map_tags, algs, disp_names, C, d_cmp);
@@ -50,7 +50,7 @@ end
 
 %% ===================== 对比: HV / IGD / Spread / 时间 =====================
 function plot_hv_box(agg, maps, tags, algs, names, C, outdir)
-    fig = figure('Position',[40 40 870 340], 'Color','w');
+    fig = figure('Position',[40 40 1000 340], 'Color','w');
     tl = tiledlayout(fig, 1, 3, 'TileSpacing','compact', 'Padding','loose');
     for m = 1:numel(maps)
         T = readtable(fullfile(agg, ['runs_', maps{m}, '.csv']));
@@ -60,8 +60,8 @@ function plot_hv_box(agg, maps, tags, algs, names, C, outdir)
             boxchart(repmat(a, numel(y), 1), y, 'BoxFaceColor', C(a,:), ...
                 'BoxEdgeColor', [0.15 0.15 0.15], 'MarkerStyle', '.', 'MarkerSize', 6);
         end
-        set(ax,'XTick',1:numel(algs),'XTickLabel',names,'FontName','Times New Roman','FontSize',10.5);
-        xtickangle(ax, 40);
+        set(ax,'XTick',1:numel(algs),'XTickLabel',names,'FontName','Times New Roman','FontSize',9);
+        xtickangle(ax, 45);
         ylabel(ax,'HV','FontName','Times New Roman','FontSize',10.5);
         title(ax,tags{m},'FontName','Times New Roman','FontSize',10.5,'FontWeight','normal');
         style_ax(ax, 10.5);
@@ -72,7 +72,7 @@ end
 
 
 function plot_metric_box(agg, maps, tags, algs, names, C, outdir, col, ylab, fname)
-    fig = figure('Position',[40 40 1250 360], 'Color','w');
+    fig = figure('Position',[40 40 1250 380], 'Color','w');
     for m = 1:numel(maps)
         T = readtable(fullfile(agg, ['runs_', maps{m}, '.csv']));
         subplot(1,3,m); hold on;
@@ -81,7 +81,8 @@ function plot_metric_box(agg, maps, tags, algs, names, C, outdir, col, ylab, fna
             boxchart(repmat(a, numel(y), 1), y, 'BoxFaceColor', C(a,:), ...
                 'BoxEdgeColor', [0.15 0.15 0.15], 'MarkerStyle', '.', 'MarkerSize', 6);
         end
-        set(gca,'XTick',1:numel(algs),'XTickLabel',names,'FontName','Times New Roman','FontSize',8.5);
+        set(gca,'XTick',1:numel(algs),'XTickLabel',names,'FontName','Times New Roman','FontSize',8);
+        xtickangle(45);
         ylabel(ylab,'FontName','Times New Roman');
         title(tags{m},'FontName','Times New Roman','FontWeight','normal');
         style_ax(gca);
@@ -92,7 +93,7 @@ end
 
 
 function plot_runtime(agg, maps, tags, algs, names, C, outdir)
-    fig = figure('Position',[40 40 1250 360], 'Color','w');
+    fig = figure('Position',[40 40 1250 380], 'Color','w');
     for m = 1:numel(maps)
         T = readtable(fullfile(agg, ['runs_', maps{m}, '.csv']));
         mu = zeros(1,numel(algs)); sd = zeros(1,numel(algs));
@@ -105,7 +106,8 @@ function plot_runtime(agg, maps, tags, algs, names, C, outdir)
         for a = 1:numel(algs); b.CData(a,:) = C(a,:); end
         hold on;
         errorbar(1:numel(algs), mu, sd, 'LineStyle','none', 'Color',[0.2 0.2 0.2], 'CapSize',4);
-        set(gca,'XTick',1:numel(algs),'XTickLabel',names,'FontName','Times New Roman','FontSize',8.5);
+        set(gca,'XTick',1:numel(algs),'XTickLabel',names,'FontName','Times New Roman','FontSize',8);
+        xtickangle(45);
         ylabel('Runtime (s)','FontName','Times New Roman');
         title(tags{m},'FontName','Times New Roman','FontWeight','normal');
         style_ax(gca);
@@ -138,7 +140,7 @@ function plot_convergence(agg, maps, tags, algs, names, C, outdir)
         style_ax(ax, 10.5);
         if m == 1; ax_first = ax; end
     end
-    lg = legend(ax_first, hs, names, 'Orientation','horizontal', 'NumColumns', 6, ...
+    lg = legend(ax_first, hs, names, 'Orientation','horizontal', 'NumColumns', numel(algs), ...
         'FontName','Times New Roman', 'FontSize', 10, 'Box','off');
     lg.Layout.Tile = 'north';
     exportgraphics(fig, fullfile(outdir,'fig_convergence_hv.png'), 'Resolution', 600);
@@ -185,7 +187,7 @@ function plot_pareto_2d(agg, project_dir, algs, names, C, outdir)
         style_ax(ax, 10.5);
         if p == 1; ax_first = ax; end
     end
-    lg = legend(ax_first, hs, names, 'Orientation','horizontal', 'NumColumns', 6, ...
+    lg = legend(ax_first, hs, names, 'Orientation','horizontal', 'NumColumns', numel(algs), ...
         'FontName','Times New Roman', 'FontSize', 10, 'Box','off');
     lg.Layout.Tile = 'north';
     exportgraphics(fig, fullfile(outdir,'fig_pareto_2d_medium.png'), 'Resolution', 600);
@@ -221,7 +223,7 @@ function plot_pareto_3d(agg, project_dir, algs, names, C, outdir)
     zlabel('Normalized energy','FontName','Times New Roman','FontSize',10.5);
     set(gca,'FontName','Times New Roman','FontSize',10.5);
     view(-38,24);
-    legend(h, names, 'Location','northeast', 'NumColumns',2, ...
+    legend(h, names, 'Location','northeast', 'NumColumns',4, ...
         'FontName','Times New Roman', 'FontSize',9.5, 'Box','off');
     ax = gca;
     if isprop(ax, 'Toolbar') && ~isempty(ax.Toolbar)
@@ -235,19 +237,21 @@ end
 function plot_operating_points(agg, maps, tags, algs, names, C, outdir)
     fig = figure('Position',[40 40 1250 620], 'Color','w');
     for m = 1:numel(maps)
-        T = readtable(fullfile(agg, ['operating_points_', maps{m}, '.csv']));
+        T = readtable(fullfile(agg, ['summary_', maps{m}, '.csv']));
         subplot(2,3,m);
         plot_grouped(T, algs, C, 'MaxU_mean', 'MaxU_std');
         title([tags{m}, ': MaxU utility'],'FontName','Times New Roman','FontWeight','normal');
         ylabel('Utility','FontName','Times New Roman');
-        set(gca,'XTick',1:numel(algs),'XTickLabel',names);
+        set(gca,'XTick',1:numel(algs),'XTickLabel',names,'FontSize',8);
+        xtickangle(45);
         style_ax(gca);
 
         subplot(2,3,m+3);
         plot_grouped(T, algs, C, 'KneeU_mean', 'KneeU_std');
         title([tags{m}, ': knee utility'],'FontName','Times New Roman','FontWeight','normal');
         ylabel('Utility','FontName','Times New Roman');
-        set(gca,'XTick',1:numel(algs),'XTickLabel',names);
+        set(gca,'XTick',1:numel(algs),'XTickLabel',names,'FontSize',8);
+        xtickangle(45);
         style_ax(gca);
     end
     exportgraphics(fig, fullfile(outdir,'fig_operating_points.png'), 'Resolution', 600);
@@ -448,15 +452,15 @@ function plot_generalization(agg, algs, names, C, outdir)
             igd(a) = T.IGD_mean(row); igds(a) = T.IGD_std(row);
         end
         figure(fig_h); subplot(2,2,m);
-        bar_group(mu, sd, C, 10.5); set(gca,'XTick',1:numel(algs),'XTickLabel',names);
-        xtickangle(28);
+        bar_group(mu, sd, C, 9.5); set(gca,'XTick',1:numel(algs),'XTickLabel',names);
+        xtickangle(40);
         ylabel('HV','FontName','Times New Roman','FontSize',10.5);
         title(titles{m},'FontName','Times New Roman','FontSize',10.5,'FontWeight','normal');
         style_ax(gca, 10.5);
 
         figure(fig_i); subplot(2,2,m);
-        bar_group(igd, igds, C, 10.5); set(gca,'XTick',1:numel(algs),'XTickLabel',names);
-        xtickangle(28);
+        bar_group(igd, igds, C, 9.5); set(gca,'XTick',1:numel(algs),'XTickLabel',names);
+        xtickangle(40);
         ylabel('IGD','FontName','Times New Roman','FontSize',10.5);
         title(titles{m},'FontName','Times New Roman','FontSize',10.5,'FontWeight','normal');
         style_ax(gca, 10.5);
@@ -499,7 +503,9 @@ function C = alg_colors()
          0.93 0.69 0.13;   % GOA
          0.49 0.18 0.56;   % AOA
          0.47 0.67 0.19;   % NSGA2
-         0.30 0.75 0.93];  % MOEAD
+         0.30 0.75 0.93;   % MOEAD
+         0.00 0.60 0.50;   % NSGA3
+         0.55 0.35 0.15];  % KnEA
 end
 
 

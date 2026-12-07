@@ -2,9 +2,9 @@
 
 Reference implementation, experiment drivers, and aggregated results for the manuscript
 
-> **An Archive-Driven Multi-Attractor Probability Model for Multi-Objective Deployment in Post-Disaster UAV-MEC Systems**
+> **Cluster-Seeded Multi-Region Optimization with an Archive-Driven Probability Model for Post-Disaster UAV-MEC Deployment**
 > Jeng-Shyang Pan, Jianzheng Yang, Qingyong Yang, Shu-Chuan Chu
-> Submitted to *Engineering Applications of Artificial Intelligence* (Elsevier)
+> Submitted to *Applied Soft Computing* (Elsevier)
 
 CMOA deploys a two-tier post-disaster UAV-MEC network. The decision variable is the
 planar position of every UAV; task offloading is deterministic for a given placement.
@@ -27,7 +27,7 @@ CMOA/
   UserConnect_EnergyAware.m    Deterministic connection allocation
   UserOffloading_EnergyAware.m Energy-aware offloading decision
   validateSolution.m           Constraint repair and feasibility check
-  comparison_algorithms/       cSA, GOA, AOA, NSGA-II, MOEA/D
+  comparison_algorithms/       cSA, GOA, AOA, NSGA-II, MOEA/D, NSGA-III, KnEA
   ablation/variants/           Seven ablation variants used in Table 12 and Table S2
   ablation/run_ablation_suite.m
   experiments/                 Runners and aggregation
@@ -66,10 +66,10 @@ plot_paper_figures;
 `experiments/run_full_suite.m` runs the four phases of the paper in order and skips
 runs that already exist, so it can be interrupted and restarted:
 
-1. comparison: six algorithms x {Small, Medium, Large} x 30 runs;
+1. comparison: eight algorithms x {Small, Medium, Large} x 30 runs;
 2. ablation: seven variants plus the full algorithm x 30 runs (Medium);
 3. sensitivity: four parameters, 18 settings x 6 runs (Medium);
-4. generalization: six algorithms on the light load, the heavy load, Map2, and Map3.
+4. generalization: eight algorithms on the light load, the heavy load, Map2, and Map3.
 
 ```matlab
 run_full_suite;                    % long-running; restartable
@@ -87,7 +87,8 @@ and Map3.
 |---|---|
 | Table 4 (experiment matrix) | run counts above |
 | Tables 5-7 | `aggregated/summary_*.csv` and `runs_*.csv` |
-| Tables 8-10 | `aggregated/runs_*.csv` |
+| Tables 8-9 | `aggregated/runs_*.csv` |
+| Table 10 | `aggregated/summary_*.csv`, `convergence_*.mat`, `fronts_Map1_Medium.mat` |
 | Table 11 | `aggregated/summary_*.csv` |
 | Table 12, Table S2 | `aggregated/ablation_*.csv`, `ablation_runs_Map1_Medium.mat` |
 | Table 13, Fig. 11 | `aggregated/summary_Map*_*.csv`, `runs_Map*.csv` |
