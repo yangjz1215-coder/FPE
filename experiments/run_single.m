@@ -29,8 +29,8 @@ function res = run_single(alg_name, map_name, run_id, project_dir, param_overrid
     RandStream.setGlobalStream(stream);
 
     % ===== 运行 =====
-    global CMOA_EVAL_COUNT
-    CMOA_EVAL_COUNT = 0;
+    global FPE_EVAL_COUNT
+    FPE_EVAL_COUNT = 0;
     t_start = tic;
     pareto_archive = [];
     front_history = struct('gen', {}, 'front', {});
@@ -39,64 +39,39 @@ function res = run_single(alg_name, map_name, run_id, project_dir, param_overrid
     bestUAV = zeros(N_UAV, 2);
 
     switch alg_name
-        case {'CMOA_ABL_full', 'CMOA_ABL_noPICS', 'CMOA_ABL_noALS', 'CMOA_ABL_noMAPM', ...
-              'CMOA_ABL_noSHR', 'CMOA_ABL_noADAU', 'CMOA_ABL_noGOA', 'CMOA_ABL_noLevy'}
-            % 消融变体: cmoa/ablation/variants/<name>.m (独立文件, 内部调用 CMOA_main)
-            % 同步开关到本地 params, 使 res.config 记录变体真实配置 (否则永远显示全开)
-            switch strrep(alg_name, 'CMOA_ABL_', '')
-                case 'noPICS'; params.enable_pics = false;
-                case 'noALS';  params.enable_als  = false;
-                case 'noMAPM'; params.enable_mapm = false;
-                case 'noSHR';  params.enable_sh   = false;
-                case 'noADAU'; params.enable_adau = false;
-                case 'noGOA';  params.enable_goa  = false;
-                case 'noLevy'; params.enable_levy = false;
-            end
-            ablation_fun = str2func(alg_name);
-            [~, bestUAV, cg_curve, ~, ~, ~, ~, ~, ~, pareto_archive, front_history, eval_stats] = ...
-                ablation_fun(N_User, User, N_RRH, RRH, RRH_type, N_UAV, UAV_type, Ub, Lb, params, priorities);
-        case {'CMOA', 'CMOA_ARB', 'CMOA_noALS', 'CMOA_noPICS', 'CMOA_noDBET', ...
-              'CMOA_noGOA', 'CMOA_noADAU', 'CMOA_noLevy', 'CMOA_noARB', 'CMOA_noMAPM', ...
-              'CMOA_noSH'}
-            % 变体标签: 名字后缀自动映射机制开关 (A/B 验证工具)
-            if nargin >= 5 && ~isempty(param_overrides); fn0 = fieldnames(param_overrides); for k0=1:numel(fn0); params.(fn0{k0}) = param_overrides.(fn0{k0}); end; end
-            parts = split(alg_name, '_');
-            for pp = 2:numel(parts)
-                switch parts{pp}
-                    case 'ARB';    params.enable_arb = true;
-                    case 'noARB';  params.enable_arb = false;
-                    case 'noALS';  params.enable_als = false;
-                    case 'noPICS'; params.enable_pics = false;
-                    case 'noDBET'; params.enable_dbet = false;
-                    case 'noGOA';  params.enable_goa = false;
-                    case 'noADAU'; params.enable_adau = false;
-                    case 'noLevy'; params.enable_levy = false;
-                    case 'noMAPM'; params.enable_mapm = false;
-                    case 'noSH';   params.enable_sh = false;
-                end
-            end
-            [~, bestUAV, cg_curve, ~, ~, ~, ~, ~, ~, pareto_archive, front_history, eval_stats] = ...
-                CMOA_main(N_User, User, N_RRH, RRH, RRH_type, N_UAV, UAV_type, Ub, Lb, params, priorities);
         case 'cSA'
             [~, bestUAV, cg_curve, ~, pareto_archive, front_history] = ...
                 cSA_UAV(N_User, User, N_RRH, RRH, RRH_type, N_UAV, UAV_type, Ub, Lb, params, priorities);
         case 'GOA'
             [~, bestUAV, cg_curve, ~, pareto_archive, front_history] = ...
                 GOA_UAV(N_User, User, N_RRH, RRH, RRH_type, N_UAV, UAV_type, Ub, Lb, params, priorities);
-        case 'AOA'
-            [~, bestUAV, cg_curve, ~, pareto_archive, front_history] = ...
-                AOA_UAV(N_User, User, N_RRH, RRH, RRH_type, N_UAV, UAV_type, Ub, Lb, params, priorities);
         case 'NSGA2'
             [~, bestUAV, cg_curve, ~, pareto_archive, front_history] = ...
                 NSGA2_UAV(N_User, User, N_RRH, RRH, RRH_type, N_UAV, UAV_type, Ub, Lb, params, priorities);
         case 'MOEAD'
             [~, bestUAV, cg_curve, ~, pareto_archive, front_history] = ...
                 MOEA_D_UAV(N_User, User, N_RRH, RRH, RRH_type, N_UAV, UAV_type, Ub, Lb, params, priorities);
+        case 'NSGA3'
+            [~, bestUAV, cg_curve, ~, pareto_archive, front_history] = ...
+                NSGA3_UAV(N_User, User, N_RRH, RRH, RRH_type, N_UAV, UAV_type, Ub, Lb, params, priorities);
+        case 'KnEA'
+            [~, bestUAV, cg_curve, ~, pareto_archive, front_history] = ...
+                KnEA_UAV(N_User, User, N_RRH, RRH, RRH_type, N_UAV, UAV_type, Ub, Lb, params, priorities);
+        case {'FPE', 'FPE_noSeed', 'FPE_noFlow', 'FPE_noGOA'}
+            % 场投影演化 (Field-Projection Evolution)
+            % FPE_noSeed / noFlow / noGOA: 关闭场播种 / 覆盖边界投影 / GOA 跃迁
+            switch alg_name
+                case 'FPE_noSeed'; params.fpe_f_seed = 0;
+                case 'FPE_noFlow'; params.fpe_f_flow = 0;
+                case 'FPE_noGOA';  params.fpe_f_goa  = 0;
+            end
+            [~, bestUAV, cg_curve, ~, pareto_archive, front_history] = ...
+                FPE_UAV(N_User, User, N_RRH, RRH, RRH_type, N_UAV, UAV_type, Ub, Lb, params, priorities);
         otherwise
-            % 敏感性分析标签: CMOA_SENS_<相位>_<配置> (前缀匹配), 参数经 param_overrides 注入
-            if strncmp(alg_name, 'CMOA_SENS', 9)
-                [~, bestUAV, cg_curve, ~, ~, ~, ~, ~, ~, pareto_archive, front_history, eval_stats] = ...
-                    CMOA_main(N_User, User, N_RRH, RRH, RRH_type, N_UAV, UAV_type, Ub, Lb, params, priorities);
+            % 敏感性分析标签: FPE_SENS_<相位>_<配置> (前缀匹配), 参数经 param_overrides 注入
+            if strncmp(alg_name, 'FPE_SENS', 8)
+                [~, bestUAV, cg_curve, ~, pareto_archive, front_history] = ...
+                    FPE_UAV(N_User, User, N_RRH, RRH, RRH_type, N_UAV, UAV_type, Ub, Lb, params, priorities);
             else
                 error('未知算法: %s', alg_name);
             end
@@ -104,8 +79,8 @@ function res = run_single(alg_name, map_name, run_id, project_dir, param_overrid
     runtime = toc(t_start);
 
     % ===== 实际目标函数评估次数 (搜索阶段, 不含事后指标复核) =====
-    global CMOA_EVAL_COUNT
-    n_fe_actual = CMOA_EVAL_COUNT;
+    global FPE_EVAL_COUNT
+    n_fe_actual = FPE_EVAL_COUNT;
 
     % ===== 操作点提取 (MaxU / 膝点, 精确档案值) =====
     best_utility_solution = selectMaxUtilitySolution(pareto_archive, bestUAV, User, priorities, params);
@@ -167,7 +142,12 @@ function res = run_single(alg_name, map_name, run_id, project_dir, param_overrid
         'max_gen',      max_gen, ...
         'pop_size',     pop_size, ...
         'n_candidates', n_budget, ...
-        'load_tag',     getdef(params, 'load_tag', 'base'));
+        'load_tag',     getdef(params, 'load_tag', 'base'), ...
+        'fpe_f_seed',   getdef(params, 'fpe_f_seed', 0.20), ...
+        'fpe_f_flow',   getdef(params, 'fpe_f_flow', 0.45), ...
+        'fpe_f_goa',    getdef(params, 'fpe_f_goa', 0.20), ...
+        'fpe_p_mut',    getdef(params, 'fpe_p_mut', 0.50), ...
+        'fpe_cand_cap', getdef(params, 'fpe_cand_cap', 450));
     res.archive_front = archiveToFront(pareto_archive);
     res.pareto_size = size(res.archive_front, 1);
     res.maxU = best_utility_solution;

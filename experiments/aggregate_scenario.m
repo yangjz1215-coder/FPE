@@ -1,7 +1,7 @@
 function agg = aggregate_scenario(map_name, alg_list)
 % aggregate_scenario - 汇总已缓存的 run 结果 -> 场景级对比指标
 %
-% 指标: HV / IGD / Spread (leave-one-out 参考前沿) + Wilcoxon (CMOA vs 各基线)
+% 指标: HV / IGD / Spread (leave-one-out 参考前沿) + Wilcoxon (FPE vs 各基线)
 %       HV 收敛曲线 (来自逐代前沿快照, 真实 HV-vs-代数)
 % 输出: experiments/results/aggregated/comparison_<map>.mat + 控制台表格
 
@@ -17,7 +17,7 @@ function agg = aggregate_scenario(map_name, alg_list)
     max_E = params.energy_norm_max;
 
     if nargin < 2 || isempty(alg_list)
-        alg_list = {'CMOA', 'cSA', 'GOA', 'AOA', 'NSGA2', 'MOEAD', 'NSGA3', 'KnEA'};
+        alg_list = {'FPE', 'cSA', 'GOA', 'NSGA2', 'MOEAD', 'NSGA3', 'KnEA'};
     end
 
     % ===== 收集各算法全部 run =====
@@ -188,8 +188,8 @@ function agg = aggregate_scenario(map_name, alg_list)
         results.(nm2).gknee_E = ke / rr2.n_runs;
     end
 
-    % ===== Wilcoxon (CMOA vs 基线) =====
-    ref_name = 'CMOA';
+    % ===== Wilcoxon (FPE vs 基线) =====
+    ref_name = 'FPE';
     if isfield(results, ref_name)
         for metric_f = {'hv_values', 'igd_values', 'spread_values'}
             ref_vals = results.(ref_name).(metric_f{1})(:);
@@ -205,7 +205,7 @@ function agg = aggregate_scenario(map_name, alg_list)
                 else
                     [p_val, h] = wilcoxon_test(ref_vals, cmp_vals);
                 end
-                wt(end+1, :) = {['CMOA vs. ', name], p_val, h, metric_f{1}}; %#ok<AGROW>
+                wt(end+1, :) = {['FPE vs. ', name], p_val, h, metric_f{1}}; %#ok<AGROW>
             end
             switch metric_f{1}
                 case 'hv_values'; results.wilcoxon_hv = wt;
@@ -282,7 +282,7 @@ function agg = aggregate_scenario(map_name, alg_list)
     end
 
     if isfield(results, 'wilcoxon_hv')
-        fprintf('\n--- Wilcoxon (CMOA vs 基线, p<0.05 显著) ---\n');
+        fprintf('\n--- Wilcoxon (FPE vs 基线, p<0.05 显著) ---\n');
         for t = 1:size(results.wilcoxon_hv, 1)
             fprintf('%-28s p=%.3g  h=%d\n', results.wilcoxon_hv{t, 1}, ...
                 results.wilcoxon_hv{t, 2}, results.wilcoxon_hv{t, 3});

@@ -34,7 +34,7 @@ function [best_fit, bestUAV, cg_curve, best_energy, pareto_archive, front_histor
     snapshot_interval = 10;
     if isfield(params, 'snapshot_interval'); snapshot_interval = params.snapshot_interval; end
 
-    % ===== 统一种群初始化 (与 AOA 完全相同: 决策域内均匀随机) =====
+    % ===== 统一种群初始化 (与其余基线完全相同: 决策域内均匀随机) =====
     population = Lb(1) + (Ub(1) - Lb(1)) * rand(pop_size, n_vars);
     population(:, 2:2:end) = Lb(2) + (Ub(2) - Lb(2)) * rand(pop_size, N_UAV);
 

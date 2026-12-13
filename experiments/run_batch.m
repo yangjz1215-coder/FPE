@@ -2,8 +2,8 @@ function run_batch(alg_list, map_name, n_runs, n_workers, param_overrides)
 % run_batch - 全算法统一任务池批量运行 (默认 3 workers, 每次 run 独立保存)
 %
 % 用法:
-%   run_batch({'CMOA'}, 'Map1_Medium', 5, 3)
-%   run_batch({'CMOA','cSA','GOA','AOA','NSGA2','MOEAD'}, 'Map1_Medium', 5, 3)
+%   run_batch({'FPE'}, 'Map1_Medium', 5, 3)
+%   run_batch({'FPE','cSA','GOA','NSGA2','MOEAD','NSGA3','KnEA'}, 'Map1_Medium', 5, 3)
 %
 % 调度: 6 算法 x 5 次 = 30 个相互独立的任务一次性投递到 parfor,
 %       避免"每算法 5 次 = 3+2 波"造成的 worker 空转 (负载全程均衡)
@@ -21,7 +21,7 @@ function run_batch(alg_list, map_name, n_runs, n_workers, param_overrides)
     pool = gcp('nocreate');
     if isempty(pool)
         c = parcluster('local');
-        jsl = fullfile(tempdir, 'cmoa_parallel');
+        jsl = fullfile(tempdir, 'fpe_parallel');
         if ~exist(jsl, 'dir'); mkdir(jsl); end
         c.JobStorageLocation = jsl;
         if n_workers > c.NumWorkers; c.NumWorkers = n_workers; end
@@ -98,6 +98,12 @@ function ok = isRunUpToDate(f, params_eff)
                 && cfg.sigma_init ~= params_eff.sigma_init; return; end
         if isfield(cfg, 'goa_prob') && isfield(params_eff, 'goa_prob') ...
                 && cfg.goa_prob ~= params_eff.goa_prob; return; end
+        % FPE 配比参数: 敏感性分析时同一目录下不同档位必须重跑
+        fpe_keys = {'fpe_f_seed', 'fpe_f_flow', 'fpe_f_goa', 'fpe_p_mut'};
+        for kk = 1:numel(fpe_keys)
+            if isfield(cfg, fpe_keys{kk}) && isfield(params_eff, fpe_keys{kk}) ...
+                    && cfg.(fpe_keys{kk}) ~= params_eff.(fpe_keys{kk}); return; end
+        end
         ok = true;
     catch
         ok = false;

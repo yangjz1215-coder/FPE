@@ -18,7 +18,7 @@ function run_generalization_suite(n_runs, alg_list, n_workers)
 
     if nargin < 1 || isempty(n_runs); n_runs = 15; end
     if nargin < 2 || isempty(alg_list)
-        alg_list = {'CMOA', 'cSA', 'GOA', 'AOA', 'NSGA2', 'MOEAD'};
+        alg_list = {'FPE', 'cSA', 'GOA', 'NSGA2', 'MOEAD', 'NSGA3', 'KnEA'};
     end
     if nargin < 3 || isempty(n_workers); n_workers = 3; end
 

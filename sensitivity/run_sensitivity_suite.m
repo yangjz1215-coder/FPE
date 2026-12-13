@@ -43,7 +43,7 @@ function run_sensitivity_suite(map_name, n_runs, phases, n_workers)
         fprintf('\n===== 相位 %s (%s) =====\n', pname, def.param_name);
 
         for c = 1:numel(def.configs)
-            tag = sprintf('CMOA_SENS_%s_%s', pname, def.tags{c});
+            tag = sprintf('FPE_SENS_%s_%s', pname, def.tags{c});
             ov = struct();
             ov.(def.param_field) = def.configs{c};
             fprintf('--- %s: %s = %s ---\n', pname, def.param_field, mat2str(def.configs{c}));
@@ -73,7 +73,7 @@ function aggregate_sensitivity(map_name, phases)
         pd.configs = def.configs;   % 供绘图标出默认档虚线
         pd.tags = def.tags;   % 赋值方式携带 cell, 避免 struct() 的 cell 展开副作用
         for c = 1:numel(def.configs)
-            tag = sprintf('CMOA_SENS_%s_%s', pname, def.tags{c});
+            tag = sprintf('FPE_SENS_%s_%s', pname, def.tags{c});
             d = fullfile(sens_root, tag, map_name);
             files = dir(fullfile(d, 'run_*.mat'));
             if isempty(files); continue; end
@@ -115,7 +115,7 @@ function aggregate_sensitivity(map_name, phases)
         v = report.(name);
         fprintf('\n--- %s (%s) ---\n', name, v.param_name);
         for c = 1:numel(v.tags)
-            d = fullfile(sens_root, sprintf('CMOA_SENS_%s_%s', name, v.tags{c}), map_name);
+            d = fullfile(sens_root, sprintf('FPE_SENS_%s_%s', name, v.tags{c}), map_name);
             files = dir(fullfile(d, 'run_*.mat'));
             if isempty(files); continue; end
             hvs = nan(numel(files), 1);

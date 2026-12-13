@@ -22,9 +22,9 @@ function [utility, latency, energy, success_rate, info] = calcMEC_Objectives(UAV
     N_UAV = size(UAV_pos, 1);
 
     % 目标函数评估计数 (用于核验各算法 FEs 是否严格对齐)
-    global CMOA_EVAL_COUNT
-    if isempty(CMOA_EVAL_COUNT); CMOA_EVAL_COUNT = 0; end
-    CMOA_EVAL_COUNT = CMOA_EVAL_COUNT + 1;
+    global FPE_EVAL_COUNT
+    if isempty(FPE_EVAL_COUNT); FPE_EVAL_COUNT = 0; end
+    FPE_EVAL_COUNT = FPE_EVAL_COUNT + 1;
 
     if nargin < 5
         screen_scale = [];
